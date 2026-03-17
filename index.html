@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Evandro 78791 Remote APIs</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      background: #f4f4f4;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      background: #333;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background: #555;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    img {
+      width: 100px;
+    }
+
+    input {
+      padding: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Remote APIs Project</h1>
+
+<button onclick="fetchCountries()">Countries</button>
+<button onclick="fetchUsers()">Users</button>
+<button onclick="fetchCharacters()">Rick & Morty</button>
+
+<br>
+<input type="text" id="search" placeholder="Search character">
+
+<div class="grid" id="output"></div>
+
+<script>
+const output = document.getElementById("output");
+
+async function fetchCountries() {
+  try {
+    const res = await fetch("https://restcountries.com/v3.1/region/europe");
+    const data = await res.json();
+
+    output.innerHTML = "";
+
+    data.slice(0, 12).forEach(c => {
+      output.innerHTML += `
+        <div class="card">
+          <h3>${c.name.common}</h3>
+          <img src="${c.flags.png}">
+        </div>
+      `;
+    });
+
+  } catch (error) {
+    output.innerHTML = "Error loading countries";
+  }
+}
+
+async function fetchUsers() {
+  try {
+    const res = await fetch("https://jsonplaceholder.typicode.com/users");
+    const data = await res.json();
+
+    output.innerHTML = "";
+
+    data.forEach(u => {
+      output.innerHTML += `
+        <div class="card">
+          <h3>${u.name}</h3>
+          <p>${u.email}</p>
+        </div>
+      `;
+    });
+
+  } catch (error) {
+    output.innerHTML = "Error loading users";
+  }
+}
+
+async function fetchCharacters() {
+  const search = document.getElementById("search").value;
+
+  try {
+    const res = await fetch(`https://rickandmortyapi.com/api/character/?name=${search}`);
+    const data = await res.json();
+
+    output.innerHTML = "";
+
+    data.results.forEach(c => {
+      output.innerHTML += `
+        <div class="card">
+          <h3>${c.name}</h3>
+          <img src="${c.image}">
+        </div>
+      `;
+    });
+
+  } catch (error) {
+    output.innerHTML = "Character not found";
+  }
+}
+</script>
+
+</body>
+</html>
